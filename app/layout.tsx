@@ -17,7 +17,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={`${inter.variable} h-full antialiased`}>
       <body className="flex min-h-screen flex-col font-sans">
         <Header />
-        <main id="main" className="flex-1">
+        <main id="main" className="flex-1" data-pagefind-body>
           {children}
         </main>
         <Footer />

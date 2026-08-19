@@ -1,0 +1,67 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+interface Result { url: string; meta: { title?: string }; excerpt: string }
+interface Pagefind {
+  search: (q: string) => Promise<{ results: { data: () => Promise<Result> }[] }>;
+}
+
+/** Pagefind indexes .next/server/app/*.html, so result URLs carry ".html"
+ *  and an "index" basename Next does not serve — normalize to routes. */
+const cleanUrl = (u: string) => u.replace(/\/index\.html$/, "/").replace(/\.html$/, "") || "/";
+
+/** Pagefind index is built postbuild into /pagefind; in `next dev` it is
+ *  absent, so the UI degrades to an honest "index not built" message. */
+export default function SearchClient() {
+  const [pf, setPf] = useState<Pagefind | null | "missing">(null);
+  const [q, setQ] = useState("");
+  const [results, setResults] = useState<Result[] | null>(null);
+
+  useEffect(() => {
+    // Runtime import from /public; webpack/turbopack must not try to resolve it.
+    const load = new Function("return import('/pagefind/pagefind.js')") as () => Promise<Pagefind>;
+    load().then((m) => setPf(m)).catch(() => setPf("missing"));
+  }, []);
+
+  useEffect(() => {
+    if (!pf || pf === "missing" || !q.trim()) { setResults(null); return; }
+    let alive = true;
+    const t = setTimeout(async () => {
+      const r = await pf.search(q);
+      const data = await Promise.all(r.results.slice(0, 20).map((x) => x.data()));
+      if (alive) setResults(data);
+    }, 150);
+    return () => { alive = false; clearTimeout(t); };
+  }, [q, pf]);
+
+  return (
+    <div>
+      <label className="block">
+        <span className="sr-only">Search</span>
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Search explainers, library, perspectives…"
+          autoFocus
+          className="min-h-[44px] w-full rounded border border-line bg-paper px-3 text-base"
+        />
+      </label>
+      {pf === "missing" && (
+        <p className="mt-3 text-sm text-muted">Search index is built at deploy time and isn&apos;t available in this preview.</p>
+      )}
+      {results && results.length === 0 && <p className="mt-4 text-muted">No results for “{q}”.</p>}
+      {results && results.length > 0 && (
+        <ul className="mt-4 space-y-3">
+          {results.map((r) => (
+            <li key={r.url}>
+              <a href={cleanUrl(r.url)} className="font-medium text-accent underline underline-offset-2">{r.meta.title ?? r.url}</a>
+              <p className="text-sm text-ink-soft" dangerouslySetInnerHTML={{ __html: r.excerpt }} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
