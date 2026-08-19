@@ -16,7 +16,7 @@ const cleanUrl = (u: string) => u.replace(/\/index\.html$/, "/").replace(/\.html
 export default function SearchClient() {
   const [pf, setPf] = useState<Pagefind | null | "missing">(null);
   const [q, setQ] = useState("");
-  const [results, setResults] = useState<Result[] | null>(null);
+  const [results, setResults] = useState<{ q: string; data: Result[] } | null>(null);
 
   useEffect(() => {
     // Runtime import from /public; webpack/turbopack must not try to resolve it.
@@ -25,15 +25,18 @@ export default function SearchClient() {
   }, []);
 
   useEffect(() => {
-    if (!pf || pf === "missing" || !q.trim()) { setResults(null); return; }
+    if (!pf || pf === "missing" || !q.trim()) return;
     let alive = true;
     const t = setTimeout(async () => {
       const r = await pf.search(q);
       const data = await Promise.all(r.results.slice(0, 20).map((x) => x.data()));
-      if (alive) setResults(data);
+      if (alive) setResults({ q, data });
     }, 150);
     return () => { alive = false; clearTimeout(t); };
   }, [q, pf]);
+  // Results only count when they belong to the current query — an empty
+  // box shows nothing without an effect clearing state.
+  const shown = results && results.q === q && q.trim() ? results.data : null;
 
   return (
     <div>
@@ -51,10 +54,10 @@ export default function SearchClient() {
       {pf === "missing" && (
         <p className="mt-3 text-sm text-muted">Search index is built at deploy time and isn&apos;t available in this preview.</p>
       )}
-      {results && results.length === 0 && <p className="mt-4 text-muted">No results for “{q}”.</p>}
-      {results && results.length > 0 && (
+      {shown && shown.length === 0 && <p className="mt-4 text-muted">No results for “{q}”.</p>}
+      {shown && shown.length > 0 && (
         <ul className="mt-4 space-y-3">
-          {results.map((r) => (
+          {shown.map((r) => (
             <li key={r.url}>
               <a href={cleanUrl(r.url)} className="font-medium text-accent underline underline-offset-2">{r.meta.title ?? r.url}</a>
               <p className="text-sm text-ink-soft" dangerouslySetInnerHTML={{ __html: r.excerpt }} />

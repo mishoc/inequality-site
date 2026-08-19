@@ -10,12 +10,15 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "postbuild": "pagefind --site .next/server/app --output-path public/pagefind"
+    "postbuild": "pagefind --site .next/server/app --output-path public/pagefind",
+    "sync:data": "npx tsx scripts/sync-wid.ts && npx tsx scripts/sync-swiid.ts",
+    "data:check": "npx tsx scripts/check-stale.ts"
   },
   "dependencies": {
     "@mdx-js/loader": "^3.1.1",
     "@mdx-js/react": "^3.1.1",
     "@next/mdx": "^16.3.1",
+    "@observablehq/plot": "^0.6.17",
     "@types/mdx": "^2.0.14",
     "gray-matter": "^4.0.3",
     "next": "16.3.1",
@@ -36,6 +39,7 @@
     "jsdom": "^30.0.1",
     "pagefind": "^1.5.2",
     "tailwindcss": "^4",
+    "tsx": "^4.23.12",
     "typescript": "^5",
     "vitest": "^4.1.11"
   }
