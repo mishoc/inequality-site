@@ -6,12 +6,15 @@ import type { ResearchWork, Theme } from "@/lib/types";
 import { applyFilters, DEFAULT_FILTERS, sortWorks, type LibraryFilters, type SortKey } from "@/lib/library-filter";
 import { formatAuthors } from "@/lib/research-works";
 
+export function ariaSort(k: SortKey, sort: { key: SortKey; dir: "asc" | "desc" }): "ascending" | "descending" | "none" {
+  return sort.key === k ? (sort.dir === "asc" ? "ascending" : "descending") : "none";
+}
+
 function SortButton({ label, k, sort, onSort }: { label: string; k: SortKey; sort: { key: SortKey; dir: "asc" | "desc" }; onSort: (k: SortKey) => void }) {
   const active = sort.key === k;
   return (
     <button
       onClick={() => onSort(k)}
-      aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}
       className={`inline-flex min-h-[32px] items-center gap-1 font-medium ${active ? "text-ink" : "text-muted"} hover:text-ink`}
     >
       {label} <span aria-hidden className="text-xs">{active ? (sort.dir === "asc" ? "▲" : "▼") : "△"}</span>
@@ -106,12 +109,12 @@ export default function LibraryTable({
         <table className="w-full border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-line">
-              <th className="px-2 py-2"><SortButton label="Title" k="title" sort={sort} onSort={onSort} /></th>
+              <th className="px-2 py-2" aria-sort={ariaSort("title", sort)}><SortButton label="Title" k="title" sort={sort} onSort={onSort} /></th>
               <th className="px-2 py-2">Authors</th>
-              <th className="px-2 py-2"><SortButton label="Year" k="year" sort={sort} onSort={onSort} /></th>
+              <th className="px-2 py-2" aria-sort={ariaSort("year", sort)}><SortButton label="Year" k="year" sort={sort} onSort={onSort} /></th>
               <th className="px-2 py-2">Venue</th>
               <th className="px-2 py-2">Themes</th>
-              <th className="px-2 py-2"><SortButton label="Citations" k="citations" sort={sort} onSort={onSort} /></th>
+              <th className="px-2 py-2" aria-sort={ariaSort("citations", sort)}><SortButton label="Citations" k="citations" sort={sort} onSort={onSort} /></th>
             </tr>
           </thead>
           <tbody>

@@ -1,36 +1,20 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Inequality Explained
 
-## Getting Started
+A nonpartisan, source-everything site explaining income inequality research
+to citizens, researchers, and educators. Next.js (App Router, TS strict),
+Tailwind, MDX content, Observable Plot charts over static data snapshots,
+Pagefind search. No accounts, no database, no live third-party calls.
 
-First, run the development server:
+Read `CLAUDE.md` (rules) and `BUILD_PLAN.md` (task backlog) first.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run dev        # local
+npm run build      # production build (+ pagefind postbuild)
+npm run lint && npm run typecheck && npm test && npm run test:e2e
+npm run sync:data  # refresh WID + SWIID snapshots (monthly Action opens a PR)
+npm run data:check # fails if any snapshot > 120 days old
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Content: `content/research-works.json` (22 verified works — do not edit facts
+without re-verifying; see /about/how-we-verify-citations), `content/explainers/*.mdx`,
+`content/perspectives/*.mdx`, `content/resources/reading-lists.json`.
